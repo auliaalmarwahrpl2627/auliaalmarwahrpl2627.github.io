@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LezatBites - Pesan Makanan Favoritmu</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- AOS Animation CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316', // Orange-500
+                            600: '#ea580c', // Orange-600
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom styling tambahan untuk memastikan layout rapi */
+        body { font-family: 'Poppins', sans-serif; }
+        .bg-pattern { background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23f97316' fill-opacity='0.05' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='3'/%3E%3Ccircle cx='13' cy='13' r='3'/%3E%3C/g%3E%3C/svg%3E"); }
+    </style>
+</head>
+<body class="bg-white text-gray-800 antialiased selection:bg-brand-500 selection:text-white relative overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav x-data="{ mobileMenuOpen: false, scrolled: false }" 
+         @scroll.window="scrolled = (window.pageYOffset > 20) ? true : false"
+         :class="scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm' : 'bg-transparent'"
+         class="fixed w-full z-50 transition-all duration-300 top-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+                    <div class="w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center text-white">
+                        <i data-lucide="utensils-crossed"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-gray-900">Lezat<span class="text-brand-500">Bites</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#beranda" class="text-gray-600 hover:text-brand-500 font-medium transition">Beranda</a>
+                    <a href="#fitur" class="text-gray-600 hover:text-brand-500 font-medium transition">Layanan</a>
+                    <a href="#menu" class="text-gray-600 hover:text-brand-500 font-medium transition">Menu</a>
+                    <a href="#tentang" class="text-gray-600 hover:text-brand-500 font-medium transition">Tentang</a>
+                    <a href="#pesan" class="bg-brand-500 hover:bg-brand-600 text-white px-6 py-2.5 rounded-full font-medium transition-all transform hover:scale-105 shadow-lg shadow-brand-500/30 flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i> Pesan Sekarang
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-gray-600 hover:text-brand-500 focus:outline-none">
+                        <i x-show="!mobileMenuOpen" data-lucide="menu" class="w-8 h-8"></i>
+                        <i x-show="mobileMenuOpen" data-lucide="x" class="w-8 h-8" x-cloak></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div x-show="mobileMenuOpen" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-4"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-4"
+             class="md:hidden bg-white shadow-xl border-t border-gray-100 absolute w-full" x-cloak>
+            <div class="px-4 pt-2 pb-6 space-y-2 flex flex-col">
+                <a href="#beranda" @click="mobileMenuOpen = false" class="block px-3 py-3 text-base font-medium text-gray-700 hover:text-brand-500 hover:bg-brand-50 rounded-lg">Beranda</a>
+                <a href="#fitur" @click="mobileMenuOpen = false" class="block px-3 py-3 text-base font-medium text-gray-700 hover:text-brand-500 hover:bg-brand-50 rounded-lg">Layanan</a>
+                <a href="#menu" @click="mobileMenuOpen = false" class="block px-3 py-3 text-base font-medium text-gray-700 hover:text-brand-500 hover:bg-brand-50 rounded-lg">Menu</a>
+                <a href="#tentang" @click="mobileMenuOpen = false" class="block px-3 py-3 text-base font-medium text-gray-700 hover:text-brand-500 hover:bg-brand-50 rounded-lg">Tentang</a>
+                <a href="#pesan" @click="mobileMenuOpen = false" class="mt-4 w-full bg-brand-500 text-white px-4 py-3 rounded-xl font-medium text-center flex items-center justify-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i> Pesan Sekarang
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-brand-50/50 bg-pattern">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+                <!-- Text Content -->
+                <div data-aos="fade-right" data-aos-duration="1000">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-100 text-brand-600 text-sm font-semibold mb-6">
+                        <span class="relative flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-brand-600"></span>
+                        </span>
+                        Pengiriman Super Cepat
+                    </div>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-gray-900 mb-6">
+                        Nikmati Makanan <br class="hidden lg:block"/>
+                        <span class="text-brand-500 relative">
+                            Favoritmu
+                            <svg class="absolute w-full h-3 -bottom-1 left-0 text-brand-500/30" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="4" fill="transparent"/></svg>
+                        </span> <br class="hidden lg:block"/>
+                        Langsung Di Pintu.
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8 max-w-lg">
+                        Jelajahi menu lezat kami, pesan dengan mudah, dan nikmati hidangan panas yang diantar dalam waktu kurang dari 30 menit. Kualitas bintang lima, harga kaki lima.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#menu" class="bg-brand-500 hover:bg-brand-600 text-white px-8 py-4 rounded-full font-semibold text-center transition-all transform hover:-translate-y-1 shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2">
+                            Lihat Menu <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#cara-kerja" class="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 px-8 py-4 rounded-full font-semibold text-center transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="play-circle" class="w-5 h-5 text-brand-500"></i> Cara Kerja
+                        </a>
+                    </div>
+                    
+                    <div class="mt-10 flex items-center gap-4">
+                        <div class="flex -space-x-3">
+                            <img class="w-10 h-10 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="User">
+                            <img class="w-10 h-10 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80" alt="User">
+                            <img class="w-10 h-10 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="User">
+                            <div class="w-10 h-10 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-600">+2k</div>
+                        </div>
+                        <p class="text-sm text-gray-600 font-medium">Pelanggan bahagia & <br/>terpuaskan hari ini.</p>
+                    </div>
+                </div>
+
+                <!-- Image / Visuals -->
+                <div class="relative overflow-hidden" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
+                    <!-- Background blob/shape -->
+                    <div class="absolute inset-0 bg-brand-500 rounded-full blur-3xl opacity-20 transform scale-110"></div>
+                    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80" alt="Delicious Food" class="relative z-10 w-full max-w-md mx-auto rounded-full shadow-2xl object-cover h-[450px] border-8 border-white animate-[spin_60s_linear_infinite]">
+                    
+                    <!-- Floating Badge -->
+                    <div class="absolute top-10 right-0 z-20 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-4 transform rotate-3 animate-bounce" style="animation-duration: 3s;">
+                        <div class="bg-green-100 p-2 rounded-full text-green-600">
+                            <i data-lucide="clock"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium">Waktu Pengantaran</p>
+                            <p class="text-lg font-bold text-gray-900">< 30 Menit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-12 bg-brand-500 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-white/20">
+                <div data-aos="fade-up" data-aos-delay="0">
+                    <h3 class="text-4xl md:text-5xl font-bold mb-2">150+</h3>
+                    <p class="text-brand-100 font-medium">Pilihan Menu</p>
+                </div>
+                <div data-aos="fade-up" data-aos-delay="100">
+                    <h3 class="text-4xl md:text-5xl font-bold mb-2">50+</h3>
+                    <p class="text-brand-100 font-medium">Koki Ahli</p>
+                </div>
+                <div data-aos="fade-up" data-aos-delay="200">
+                    <h3 class="text-4xl md:text-5xl font-bold mb-2">12k+</h3>
+                    <p class="text-brand-100 font-medium">Pengantaran</p>
+                </div>
+                <div data-aos="fade-up" data-aos-delay="300">
+                    <h3 class="text-4xl md:text-5xl font-bold mb-2">4.9</h3>
+                    <p class="text-brand-100 font-medium">Rating Aplikasi</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="fitur" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16" data-aos="fade-up">
+                <h4 class="text-brand-500 font-bold uppercase tracking-wider mb-2">Kelebihan Kami</h4>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Mengapa Memilih LezatBites?</h2>
+                <p class="text-gray-600">Kami memastikan setiap pesanan diolah dengan sempurna dan diantar dengan aman langsung ke tanganmu.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-gray-50 rounded-2xl p-8 text-center transition-all hover:bg-white hover:shadow-xl hover:-translate-y-2 border border-transparent hover:border-gray-100 group" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-20 h-20 mx-auto bg-brand-100 rounded-full flex items-center justify-center text-brand-500 mb-6 group-hover:bg-brand-500 group-hover:text-white transition-colors">
+                        <i data-lucide="chef-hat" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Mudah Dipesan</h3>
+                    <p class="text-gray-600">Hanya dengan beberapa klik, makanan lezat favoritmu sudah mulai disiapkan oleh koki handal kami.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="bg-gray-50 rounded-2xl p-8 text-center transition-all hover:bg-white hover:shadow-xl hover:-translate-y-2 border border-transparent hover:border-gray-100 group" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-20 h-20 mx-auto bg-brand-100 rounded-full flex items-center justify-center text-brand-500 mb-6 group-hover:bg-brand-500 group-hover:text-white transition-colors">
+                        <i data-lucide="truck" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Pengiriman Cepat</h3>
+                    <p class="text-gray-600">Armada kami memastikan makanan tetap panas dan segar sampai di depan pintumu dalam waktu singkat.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-gray-50 rounded-2xl p-8 text-center transition-all hover:bg-white hover:shadow-xl hover:-translate-y-2 border border-transparent hover:border-gray-100 group" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-20 h-20 mx-auto bg-brand-100 rounded-full flex items-center justify-center text-brand-500 mb-6 group-hover:bg-brand-500 group-hover:text-white transition-colors">
+                        <i data-lucide="shield-check" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Kualitas Terbaik</h3>
+                    <p class="text-gray-600">Bahan baku harian segar yang dipilih secara ketat untuk menjamin rasa dan kesehatan pelanggan.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Menu Section -->
+    <section id="menu" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+                <div class="max-w-xl" data-aos="fade-right">
+                    <h4 class="text-brand-500 font-bold uppercase tracking-wider mb-2">Menu Spesial</h4>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900">Hidangan Paling Populer</h2>
+                </div>
+                <a href="#" class="flex-shrink-0 text-brand-500 font-semibold hover:text-brand-600 flex items-center gap-1" data-aos="fade-left">
+                    Lihat Semua Menu <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow overflow-hidden group" data-aos="fade-up" data-aos-delay="100">
+                    <div class="relative overflow-hidden h-48">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80" alt="Burger" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-sm font-bold flex items-center gap-1">
+                            <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i> 4.8
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Beef Burger Royal</h3>
+                            <span class="text-lg font-bold text-brand-500">Rp45k</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 line-clamp-2">Burger sapi wagyu dengan ekstra keju leleh, selada segar, dan saus rahasia.</p>
+                        <button class="w-full bg-gray-100 hover:bg-brand-500 hover:text-white text-gray-900 font-semibold py-2.5 rounded-xl transition-colors flex justify-center items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow overflow-hidden group" data-aos="fade-up" data-aos-delay="200">
+                    <div class="relative overflow-hidden h-48">
+                        <img src="https://images.unsplash.com/photo-1604382355076-af4b0eb60143?auto=format&fit=crop&w=500&q=80" alt="Pizza" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-sm font-bold flex items-center gap-1">
+                            <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i> 4.9
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Pizza Margherita</h3>
+                            <span class="text-lg font-bold text-brand-500">Rp85k</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 line-clamp-2">Pizza italia klasik dengan tomat segar, mozzarella, dan daun basil.</p>
+                        <button class="w-full bg-gray-100 hover:bg-brand-500 hover:text-white text-gray-900 font-semibold py-2.5 rounded-xl transition-colors flex justify-center items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow overflow-hidden group" data-aos="fade-up" data-aos-delay="300">
+                    <div class="relative overflow-hidden h-48">
+                        <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=500&q=80" alt="BBQ" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-sm font-bold flex items-center gap-1">
+                            <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i> 4.7
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">BBQ Ribs Spesial</h3>
+                            <span class="text-lg font-bold text-brand-500">Rp120k</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 line-clamp-2">Iga panggang lembut dengan saus BBQ madu, disajikan dengan kentang tumbuk.</p>
+                        <button class="w-full bg-gray-100 hover:bg-brand-500 hover:text-white text-gray-900 font-semibold py-2.5 rounded-xl transition-colors flex justify-center items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow overflow-hidden group" data-aos="fade-up" data-aos-delay="400">
+                    <div class="relative overflow-hidden h-48">
+                        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80" alt="Healthy Bowl" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-2 py-1 rounded-lg text-sm font-bold flex items-center gap-1">
+                            <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i> 4.9
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Healthy Poke Bowl</h3>
+                            <span class="text-lg font-bold text-brand-500">Rp55k</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 line-clamp-2">Mangkuk nutrisi berisi sayuran segar, salmon, quinoa, dan saus wijen.</p>
+                        <button class="w-full bg-gray-100 hover:bg-brand-500 hover:text-white text-gray-900 font-semibold py-2.5 rounded-xl transition-colors flex justify-center items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="tentang" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="relative overflow-hidden" data-aos="fade-right">
+                    <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=800&q=80" alt="Chef Cooking" class="rounded-2xl shadow-xl w-full object-cover h-[500px]">
+                      <div class="absolute -bottom-6 -right-6 bg-white p-6 rounded-2xl shadow-xl hidden md:block">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-brand-100 rounded-full flex items-center justify-center text-brand-500">
+                                <i data-lucide="award" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xl text-gray-900">10+ Tahun</h4>
+                                <p class="text-gray-500 text-sm">Pengalaman Kuliner</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div data-aos="fade-left">
+                    <h4 class="text-brand-500 font-bold uppercase tracking-wider mb-2">Tentang Kami</h4>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Membawa Pengalaman Restoran Bintang Lima ke Meja Makanmu.</h2>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        LezatBites didirikan dengan satu misi: membuat makanan berkualitas tinggi dapat diakses oleh siapa saja dengan cepat dan mudah. Kami bekerja sama dengan koki lokal terbaik untuk meracik menu yang memanjakan lidah.
+                    </p>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-500 flex-shrink-0"></i>
+                            <span class="text-gray-700 font-medium">100% Bahan organik dan segar dari petani lokal.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-500 flex-shrink-0"></i>
+                            <span class="text-gray-700 font-medium">Kemasan ramah lingkungan yang aman untuk panas.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-500 flex-shrink-0"></i>
+                            <span class="text-gray-700 font-medium">Garansi uang kembali jika pesanan terlambat lebih dari 45 menit.</span>
+                        </li>
+                    </ul>
+                    <a href="#" class="inline-flex items-center gap-2 font-semibold text-brand-500 hover:text-brand-600 transition-colors">
+                        Pelajari Lebih Lanjut <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App / CTA Section -->
+    <section class="py-20 relative overflow-hidden bg-gray-900">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="bg-brand-500 rounded-3xl p-8 md:p-16 flex flex-col md:flex-row items-center justify-between gap-12 shadow-2xl">
+                <div class="text-white max-w-xl" data-aos="fade-right">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6 leading-tight">Makan Enak, Cukup Lewat Genggaman.</h2>
+                    <p class="text-brand-100 text-lg mb-8">Unduh aplikasi LezatBites sekarang dan dapatkan diskon 50% untuk pesanan pertamamu! Berlaku untuk semua menu.</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button class="bg-gray-900 hover:bg-black text-white px-6 py-3 rounded-xl flex items-center justify-center gap-3 transition-colors">
+                            <i data-lucide="apple" class="w-8 h-8"></i>
+                            <div class="text-left">
+                                <div class="text-[10px] text-gray-300">Download on the</div>
+                                <div class="text-sm font-semibold leading-tight">App Store</div>
+                            </div>
+                        </button>
+                        <button class="bg-gray-900 hover:bg-black text-white px-6 py-3 rounded-xl flex items-center justify-center gap-3 transition-colors">
+                            <i data-lucide="play" class="w-8 h-8"></i>
+                            <div class="text-left">
+                                <div class="text-[10px] text-gray-300">GET IT ON</div>
+                                <div class="text-sm font-semibold leading-tight">Google Play</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <!-- Mockup Illustration -->
+                <div class="relative w-full max-w-sm hidden md:block" data-aos="fade-up">
+                    <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=400&q=80" alt="Mobile App" class="rounded-[2.5rem] border-8 border-gray-900 shadow-2xl h-[500px] object-cover mx-auto">
+                    <!-- Notification badge -->
+                    <div class="absolute top-1/4 left-4 bg-white text-gray-900 p-3 rounded-xl shadow-xl flex items-center gap-3 animate-bounce">
+                        <div class="bg-green-500 w-8 h-8 rounded-full flex items-center justify-center text-white">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-sm">
+                            <p class="font-bold">Pesanan Diterima!</p>
+                            <p class="text-gray-500 text-xs">Akan tiba dalam 15 mnt</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div class="lg:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center text-white">
+                            <i data-lucide="utensils-crossed"></i>
+                        </div>
+                        <span class="font-bold text-2xl tracking-tight text-gray-900">Lezat<span class="text-brand-500">Bites</span></span>
+                    </div>
+                    <p class="text-gray-500 mb-6 leading-relaxed">Platform pemesanan makanan tercepat dan terpercaya untuk memenuhi hasrat kulinermu kapan saja, di mana saja.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-brand-500 hover:text-white transition-colors">
+                            <i data-lucide="instagram" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-brand-500 hover:text-white transition-colors">
+                            <i data-lucide="twitter" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-brand-500 hover:text-white transition-colors">
+                            <i data-lucide="facebook" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-4 text-lg">Perusahaan</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 transition-colors">Tentang Kami</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 transition-colors">Karir</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 transition-colors">Blog</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 transition-colors">Media Press</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-4 text-lg">Bantuan</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 transition-colors">Pusat Bantuan</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 transition-colors">FAQ</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 transition-colors">Syarat & Ketentuan</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-brand-500 transition-colors">Kebijakan Privasi</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-4 text-lg">Kontak Kami</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-brand-500 mt-1"></i>
+                            <span class="text-gray-500">Jl. Jendral Sudirman No. 45, Jakarta Selatan, 12190</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-5 h-5 text-brand-500"></i>
+                            <span class="text-gray-500">+62 812-3456-7890</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-5 h-5 text-brand-500"></i>
+                            <span class="text-gray-500">halo@lezatbites.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-gray-100 text-center flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-500 text-sm">© 2026 LezatBites. Hak cipta dilindungi undang-undang.</p>
+                <div class="flex gap-4 text-sm text-gray-500">
+                    <span>Dibuat dengan <i data-lucide="heart" class="w-4 h-4 inline text-red-500 fill-red-500"></i> untuk pecinta kuliner.</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Initialize Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS animations
+        AOS.init({
+            once: true,
+            offset: 50,
+            duration: 800,
+            easing: 'ease-out-cubic',
+        });
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
